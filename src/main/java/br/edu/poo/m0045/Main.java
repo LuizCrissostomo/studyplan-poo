@@ -1,29 +1,35 @@
 package br.edu.poo.m0045;
 
+import br.edu.poo.m0045.dao.DisciplinaDAO;
 import br.edu.poo.m0045.model.Disciplina;
-import br.edu.poo.m0045.util.ConexaoDB;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 
 public class Main {
     public static void main(String[] args) {
-
-        // Teste da classe Disciplina
-        Disciplina d = new Disciplina("POO", "Talles", "2026.2");
-        System.out.println(d);
+        DisciplinaDAO dao = new DisciplinaDAO();
 
         try {
-            new Disciplina("", "Talles", "2026.2");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Erro esperado: " + e.getMessage());
-        }
+            Disciplina d = new Disciplina("POO", "Talles", "2026.2");
+            dao.inserir(d);
+            System.out.println("Inserida: " + d);
 
-        // Teste da conexão com o banco
-        try (Connection conn = ConexaoDB.getConexao()) {
-            System.out.println("Conectado ao banco: " + conn.getCatalog());
+            System.out.println("--- Lista ---");
+            for (Disciplina x : dao.listar()) {
+                System.out.println(x);
+            }
+
+            d.setSemestre("2026.1");
+            System.out.println("Atualizada: " + dao.atualizar(d));
+
+            dao.buscarPorId(d.getId())
+                    .ifPresent(x -> System.out.println("Encontrada: " + x));
+
+            System.out.println("Excluida: " + dao.excluir(d.getId()));
+            System.out.println("Ainda existe? " + dao.buscarPorId(d.getId()).isPresent());
+
         } catch (SQLException e) {
-            System.out.println("Erro ao conectar: " + e.getMessage());
+            System.out.println("Erro de banco: " + e.getMessage());
         }
     }
 }
