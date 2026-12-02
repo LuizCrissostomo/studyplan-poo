@@ -1,37 +1,44 @@
-packege br.edu.poo.m0045.model
+package br.edu.poo.m0045.model;
 
-import java.time.localDate;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 public class Tarefa {
 
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-
     private int id;
     private String titulo;
     private String descricao;
-    private localDate prazo;
+    private LocalDate prazo;
     private StatusTarefa status = StatusTarefa.PENDENTE;
     private int disciplinaId;
-}
 
-public Tarefa() {
+    // Construtor vazio
+    public Tarefa() {
+    }
 
-}
+    // Para cadastrar uma tarefa nova (id gerado pelo banco, status começa PENDENTE)
+    public Tarefa(String titulo, String descricao, LocalDate prazo, int disciplinaId) {
+        setTitulo(titulo);
+        setDescricao(descricao);
+        setPrazo(prazo);
+        setDisciplinaId(disciplinaId);
+    }
 
+    // Para montar uma tarefa que já veio do banco
+    public Tarefa(int id, String titulo, String descricao, LocalDate prazo,
+                  StatusTarefa status, int disciplinaId) {
+        this(titulo, descricao, prazo, disciplinaId);
+        this.id = id;
+        setStatus(status);
+    }
 
-public Tarefa(int id, String titulo, String descricao, LocalDate prazo, StatusTarefa status, int disciplinaId) {
-    this.(titulo, descricao, prazo, disciplinaId);
-    this.id = id
-    setStatus(status);
-}
+    public int getId() {
+        return id;
+    }
 
-public void setId(int id) {
-    return id;
-}
-
- public void setId(int id) {
+    public void setId(int id) {
         this.id = id;
     }
 
@@ -50,7 +57,7 @@ public void setId(int id) {
         return descricao;
     }
 
-    
+    // A descrição é opcional: vazio vira null
     public void setDescricao(String descricao) {
         this.descricao = (descricao == null || descricao.isBlank()) ? null : descricao.trim();
     }
@@ -95,6 +102,3 @@ public void setId(int id) {
                 + " - " + status.getRotulo() + " (disciplina " + disciplinaId + ")";
     }
 }
-
-
-
