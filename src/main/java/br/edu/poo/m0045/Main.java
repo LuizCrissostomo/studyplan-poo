@@ -1,32 +1,40 @@
 package br.edu.poo.m0045;
 
 import br.edu.poo.m0045.dao.DisciplinaDAO;
+import br.edu.poo.m0045.dao.TarefaDAO;
 import br.edu.poo.m0045.model.Disciplina;
+import br.edu.poo.m0045.model.StatusTarefa;
+import br.edu.poo.m0045.model.Tarefa;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
 
 public class Main {
     public static void main(String[] args) {
-        DisciplinaDAO dao = new DisciplinaDAO();
+        DisciplinaDAO disciplinaDao = new DisciplinaDAO();
+        TarefaDAO tarefaDao = new TarefaDAO();
 
         try {
             Disciplina d = new Disciplina("POO", "Talles", "2026.2");
-            dao.inserir(d);
-            System.out.println("Inserida: " + d);
+            disciplinaDao.inserir(d);
 
-            System.out.println("--- Lista ---");
-            for (Disciplina x : dao.listar()) {
+            Tarefa t = new Tarefa("Entregar projeto", "CRUD com MySQL e API",
+                    LocalDate.of(2026, 12, 5), d.getId());
+            tarefaDao.inserir(t);
+            System.out.println("Inserida: " + t);
+
+            t.setStatus(StatusTarefa.FAZENDO);
+            System.out.println("Atualizada: " + tarefaDao.atualizar(t));
+
+            System.out.println("--- Tarefas da disciplina ---");
+            for (Tarefa x : tarefaDao.listarPorDisciplina(d.getId())) {
                 System.out.println(x);
             }
 
-            d.setSemestre("2026.1");
-            System.out.println("Atualizada: " + dao.atualizar(d));
-
-            dao.buscarPorId(d.getId())
-                    .ifPresent(x -> System.out.println("Encontrada: " + x));
-
-            System.out.println("Excluida: " + dao.excluir(d.getId()));
-            System.out.println("Ainda existe? " + dao.buscarPorId(d.getId()).isPresent());
+            
+            disciplinaDao.excluir(d.getId());
+            System.out.println("Tarefa ainda existe? "
+                    + tarefaDao.buscarPorId(t.getId()).isPresent());
 
         } catch (SQLException e) {
             System.out.println("Erro de banco: " + e.getMessage());

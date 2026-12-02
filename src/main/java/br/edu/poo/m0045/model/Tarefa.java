@@ -14,11 +14,11 @@ public class Tarefa {
     private StatusTarefa status = StatusTarefa.PENDENTE;
     private int disciplinaId;
 
-    // Construtor vazio
+    
     public Tarefa() {
     }
 
-    // Para cadastrar uma tarefa nova (id gerado pelo banco, status começa PENDENTE)
+    
     public Tarefa(String titulo, String descricao, LocalDate prazo, int disciplinaId) {
         setTitulo(titulo);
         setDescricao(descricao);
@@ -26,7 +26,7 @@ public class Tarefa {
         setDisciplinaId(disciplinaId);
     }
 
-    // Para montar uma tarefa que já veio do banco
+    
     public Tarefa(int id, String titulo, String descricao, LocalDate prazo,
                   StatusTarefa status, int disciplinaId) {
         this(titulo, descricao, prazo, disciplinaId);
@@ -57,7 +57,7 @@ public class Tarefa {
         return descricao;
     }
 
-    // A descrição é opcional: vazio vira null
+    
     public void setDescricao(String descricao) {
         this.descricao = (descricao == null || descricao.isBlank()) ? null : descricao.trim();
     }

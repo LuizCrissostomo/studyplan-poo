@@ -7,24 +7,24 @@ public class Disciplina {
     private String professor;
     private String semestre;
 
-    // Construtor vazio
+    
     public Disciplina() {
     }
 
-    // Para cadastrar uma disciplina nova (o id quem gera é o banco)
+    
     public Disciplina(String nome, String professor, String semestre) {
         setNome(nome);
         setProfessor(professor);
         setSemestre(semestre);
     }
 
-    // Para montar uma disciplina que já veio do banco (com id)
+    
     public Disciplina(int id, String nome, String professor, String semestre) {
         this(nome, professor, semestre);
         this.id = id;
     }
 
-    // Validação: texto não pode ser nulo nem vazio
+    
     private static String validar(String valor, String campo) {
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException("O campo " + campo + " é obrigatório.");
