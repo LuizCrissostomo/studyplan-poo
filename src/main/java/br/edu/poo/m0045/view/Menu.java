@@ -14,6 +14,7 @@ import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.function.UnaryOperator;
 
 public class Menu {
 
@@ -114,9 +115,9 @@ public class Menu {
     }
 
     private void cadastrarDisciplina() throws SQLException {
-        String nome = lerTexto("Nome: ");
-        String professor = lerTexto("Professor: ");
-        String semestre = lerTexto("Semestre (ex: 2026.2): ");
+        String nome = lerValidado("Nome: ", Disciplina::validarNome);
+        String professor = lerValidado("Professor: ", Disciplina::validarProfessor);
+        String semestre = lerValidado("Semestre (ex: 2026.2): ", Disciplina::validarSemestre);
         Disciplina d = new Disciplina(nome, professor, semestre);
         disciplinaDao.inserir(d);
         System.out.println("Disciplina cadastrada: " + d);
@@ -143,9 +144,11 @@ public class Menu {
             return;
         }
         Disciplina d = encontrada.get();
-        d.setNome(lerTexto("Novo nome (" + d.getNome() + "): ", d.getNome()));
-        d.setProfessor(lerTexto("Novo professor (" + d.getProfessor() + "): ", d.getProfessor()));
-        d.setSemestre(lerTexto("Novo semestre (" + d.getSemestre() + "): ", d.getSemestre()));
+        d.setNome(lerValidado("Novo nome (" + d.getNome() + "): ", d.getNome(), Disciplina::validarNome));
+        d.setProfessor(lerValidado("Novo professor (" + d.getProfessor() + "): ", d.getProfessor(),
+                Disciplina::validarProfessor));
+        d.setSemestre(lerValidado("Novo semestre (" + d.getSemestre() + "): ", d.getSemestre(),
+                Disciplina::validarSemestre));
         if (disciplinaDao.atualizar(d)) {
             System.out.println("Disciplina atualizada: " + d);
         }
@@ -297,6 +300,24 @@ public class Menu {
     private String lerTexto(String mensagem, String padrao) {
         String texto = lerTexto(mensagem);
         return texto.isBlank() ? padrao : texto;
+    }
+
+    private String lerValidado(String mensagem, UnaryOperator<String> validador) {
+        return lerValidado(mensagem, null, validador);
+    }
+
+    private String lerValidado(String mensagem, String padrao, UnaryOperator<String> validador) {
+        while (true) {
+            String texto = lerTexto(mensagem);
+            if (texto.isBlank() && padrao != null) {
+                return padrao;
+            }
+            try {
+                return validador.apply(texto);
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
     }
 
     private int lerInteiro(String mensagem) {
