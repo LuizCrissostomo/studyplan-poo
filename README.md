@@ -1,1 +1,1 @@
-# studyplan-poo
+O `.env.example` traz valores de exemplo para host, porta, banco e usuário, e a senha vem em branco. Edite o `.env` com os dados reais do seu MySQL (principalmente `DB_PASSWORD`). O `.env` não é versionado.

@@ -5,7 +5,9 @@ import br.edu.poo.m0045.dao.TarefaDAO;
 import br.edu.poo.m0045.model.Disciplina;
 import br.edu.poo.m0045.model.StatusTarefa;
 import br.edu.poo.m0045.model.Tarefa;
+import br.edu.poo.m0045.service.FeriadoService;
 
+import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -24,6 +26,7 @@ public class Menu {
     private final Scanner scanner = new Scanner(System.in);
     private final DisciplinaDAO disciplinaDao = new DisciplinaDAO();
     private final TarefaDAO tarefaDao = new TarefaDAO();
+    private final FeriadoService feriadoService = new FeriadoService();
 
     public void iniciar() {
         int opcao;
@@ -32,12 +35,17 @@ public class Menu {
             System.out.println("===== STUDYPLAN =====");
             System.out.println("1 - Disciplinas");
             System.out.println("2 - Tarefas");
+            System.out.println("3 - Feriados nacionais (API)");
             System.out.println("0 - Sair");
             opcao = lerInteiro("Escolha uma opção: ");
 
             switch (opcao) {
                 case 1 -> menuDisciplinas();
                 case 2 -> menuTarefas();
+                case 3 -> {
+                    listarFeriados();
+                    pausar();
+                }
                 case 0 -> System.out.println("Até mais!");
                 default -> System.out.println("Opção inválida.");
             }
@@ -183,6 +191,7 @@ public class Menu {
             System.out.println("O prazo não pode ser uma data que já passou.");
             return;
         }
+        avisarFeriado(prazo);
         Tarefa t = new Tarefa(titulo, descricao, prazo, disciplina.getId());
         tarefaDao.inserir(t);
         System.out.println("Tarefa cadastrada: " + t);
@@ -226,6 +235,7 @@ public class Menu {
         t.setTitulo(lerTexto("Novo título (" + t.getTitulo() + "): ", t.getTitulo()));
         t.setDescricao(lerTexto("Nova descrição (" + descricaoAtual + "): ", descricaoAtual));
         t.setPrazo(lerData("Novo prazo (" + t.getPrazo().format(FORMATO_DATA) + "): ", t.getPrazo()));
+        avisarFeriado(t.getPrazo());
         if (tarefaDao.atualizar(t)) {
             System.out.println("Tarefa atualizada: " + t);
         }
@@ -285,6 +295,30 @@ public class Menu {
             return null;
         }
         return encontrada.get();
+    }
+
+    private void listarFeriados() {
+        int ano = lerInteiro("Ano (ex: 2026): ");
+        try {
+            List<FeriadoService.Feriado> lista = feriadoService.listarPorAno(ano);
+            if (lista.isEmpty()) {
+                System.out.println("Nenhum feriado encontrado para " + ano + ".");
+                return;
+            }
+            lista.forEach(f -> System.out.println(f.getData().format(FORMATO_DATA) + " - " + f.getNome()));
+        } catch (IOException e) {
+            System.out.println("Não foi possível consultar a API de feriados: " + e.getMessage());
+        }
+    }
+
+    private void avisarFeriado(LocalDate data) {
+        try {
+            feriadoService.buscarFeriado(data).ifPresent(f ->
+                    System.out.println("Atenção: " + data.format(FORMATO_DATA)
+                            + " é feriado nacional (" + f.getNome() + ")."));
+        } catch (IOException e) {
+            System.out.println("Não foi possível consultar os feriados agora: " + e.getMessage());
+        }
     }
 
     private void pausar() {
